@@ -28,6 +28,10 @@ def create_balance_features(df: pd.DataFrame) -> pd.DataFrame:
         df["balance_difference"] == 0
     ).astype("int8")
 
+    df["destination_balance_unchanged"] = (
+    df["oldbalanceDest"] == df["newbalanceDest"]
+    ).astype("int8")
+
     return df
 
 def create_transaction_type_features(df: pd.DataFrame) -> pd.DataFrame:
