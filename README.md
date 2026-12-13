@@ -1,191 +1,179 @@
 ![Transaction Risk Engine CI](https://github.com/Nandana-97/riskengine-project/actions/workflows/tests.yml/badge.svg)
-# 🛡️ Transaction Risk Engine
 
-An end-to-end machine learning application for transaction risk analysis and fraud detection using Python, Random Forest, SQLite and Streamlit.
+# Transaction Risk Engine
 
-# Overview
+An end-to-end transaction risk analysis application built with Python, machine learning, FastAPI, SQLite and Streamlit. It scores incoming transactions, flags high-risk activity for review, and stores transaction records and alerts.
 
-The Transaction Risk Engine analyzes financial transaction details and identifies potentially suspicious transactions using a trained Random Forest classifier.
+## What it does
 
-It includes input validation, feature engineering, model-based risk scoring, automated alert storage and an interactive dashboard.
+- Validates transaction inputs before processing.
+- Engineers transaction and balance-related features.
+- Uses a trained Random Forest model to generate a risk score.
+- Applies a validation-selected threshold to flag transactions.
+- Stores transactions and alerts in SQLite.
+- Provides a Streamlit dashboard for exploring transactions and alerts.
+- Exposes prediction and health-check endpoints through FastAPI.
+- Includes automated tests and a GitHub Actions CI workflow.
 
-**Key capabilities**
-- Transaction input validation
-- Feature engineering and preprocessing
-- Random Forest-based risk scoring
-- Threshold-based transaction flagging
-- SQLite transaction and alert storage
-- Interactive Streamlit dashboard
-- Chronological model evaluation
+## System architecture
 
-# Architecture
+```text
+Transaction
+    |
+Input validation
+    |
+Feature engineering
+    |
+Random Forest prediction
+    |
+Risk score and threshold decision
+    |
+SQLite storage
+    |
+Streamlit dashboard / FastAPI response
+```
 
-The application follows this workflow:
+See [System Architecture](docs/architecture.md) for component details.
 
-Transaction Input → Input Validation → Feature Engineering → Random Forest Prediction → Risk Decision → SQLite Storage → Streamlit Dashboard
+## Model evaluation
 
-See [System Architecture](docs/architecture.md) for details.
+The final Random Forest candidate was evaluated with a chronological split: training and validation used earlier simulated periods, while the final metrics below come from a later, unseen test period. The decision threshold was selected using validation data.
 
-# Model Evaluation
-
-The final candidate model was evaluated using a chronological split. The decision threshold was selected using validation data, and performance was measured on a later, unseen test period.
-
-| Metric | Future Test Result |
+| Metric | Future test result |
 |---|---:|
 | Precision | 98.62% |
 | Recall | 86.52% |
 | F1-score | 92.17% |
-| Average Precision (AP) | 98.28% |
+| Average Precision | 98.28% |
 
 **Future test population**
 - Transactions: 123,580
-- Fraudulent transactions: 1,654
-- Fraud prevalence: 1.3384%
+- Fraudulent transactions: 1,654 (1.3384%)
 - True positives: 1,431
 - False positives: 20
 - False negatives: 223
 
-The Random Forest was also compared against a rule-based baseline.
+These results are from the synthetic PaySim dataset only. They are not evidence of equivalent performance on real banking transactions.
 
-These results are specific to the synthetic PaySim dataset and should not be interpreted as expected performance on real banking transactions.
+## Model explainability
 
-# Model Explainability
+The repository includes three complementary views of model behaviour:
 
-The project includes model explainability techniques to understand which transaction features influence fraud predictions.
-
-# 1. Feature Importance
-
-Uses Random Forest impurity-based feature importance to identify features that contribute most to the model's decision-making.
+- **Feature importance:** Random Forest impurity-based importance.
+- **Permutation importance:** change in validation Average Precision when a feature is shuffled.
+- **SHAP:** feature contributions for an individual prediction.
 
 ![Feature Importance](explainability/feature_importance.png)
 
-# 2. Permutation Importance
-
-Evaluates feature importance on the validation dataset by measuring the decrease in Average Precision when individual features are shuffled.
-
 ![Permutation Importance](explainability/permutation_importance.png)
-
-# 3. SHAP Explanation
-
-Uses SHAP (SHapley Additive exPlanations) to explain an individual transaction prediction and show how different features contribute to the model output.
 
 ![SHAP Waterfall](explainability/shap_waterfall.png)
 
-These methods explain the model's learned behaviour; they do not establish causal relationships. Feature importance can also be affected by correlations between features.
+These methods describe model behaviour, not causality. Correlated features can affect importance estimates.
 
+## Technology
 
+Python 3.11 · Pandas · NumPy · scikit-learn · Streamlit · Plotly · FastAPI · SQLite · Docker · Pytest · SHAP
 
-# Technology Stack
+## Run locally
 
-- Python 3.11
-- Pandas and NumPy
-- Scikit-learn
-- Streamlit
-- Plotly
-- SQLite
-- Joblib
-- Pytest
-
-# Project Structure
-
-```text
-riskengine-project/
-├── app.py
-├── requirements.txt
-├── README.md
-├── docs/
-│   └── architecture.md
-├── models/
-│   └── fraud_model.joblib
-├── riskengine/
-│   ├── config.py
-│   ├── loader.py
-│   ├── validator.py
-│   ├── features.py
-│   ├── rules.py
-│   ├── sampling.py
-│   ├── population.py
-│   ├── predictor.py
-│   ├── input_validator.py
-│   ├── database.py
-│   └── pipeline.py
-├── training/
-│   └── train_temporal_random_forest.py
-├── evaluation/
-│   ├── check_feature_ablation.py
-│   ├── check_population_evaluation.py
-│   └── test_temporal_random_forest.py
-└── tests/
-```
-
-# Installation
-
-Clone the repository:
+### 1. Clone and install
 
 ```bash
 git clone https://github.com/Nandana-97/riskengine-project.git
 cd riskengine-project
-```
 
-Create and activate a virtual environment:
-
-```bash
 python -m venv venv
 source venv/bin/activate
-```
 
-Install dependencies:
-
-```bash
 pip install -r requirements.txt
 ```
 
-# Run the Dashboard
+### 2. Run the Streamlit dashboard
 
 ```bash
 streamlit run app.py
 ```
 
-The application opens in your browser.
+### 3. Run the FastAPI service
 
-Enter transaction details in the Live Transaction Risk Analyzer to generate a model risk score and transaction decision.
+In a separate terminal, activate the virtual environment and run:
 
-# Run Tests
+```bash
+uvicorn api:app --reload
+```
+
+Open [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) to try the API, or use `GET /health` to check service status and `POST /predict` to score a transaction.
+
+Example request:
+
+```json
+{
+  "step": 500,
+  "type": "TRANSFER",
+  "amount": 500000,
+  "oldbalanceOrg": 500000,
+  "newbalanceOrig": 0,
+  "oldbalanceDest": 0,
+  "newbalanceDest": 0
+}
+```
+
+The response includes a transaction ID, risk score, flag value and status. The risk score is a model score, not a calibrated probability.
+
+## Run with Docker Compose
+
+Docker Desktop (or a compatible Docker Engine with Compose) is required.
+
+```bash
+docker compose up -d --build
+```
+
+The API is available at [http://localhost:8000](http://localhost:8000), with interactive documentation at [http://localhost:8000/docs](http://localhost:8000/docs). Compose creates a named volume for persistent SQLite data.
+
+Stop the service:
+
+```bash
+docker compose down
+```
+
+The named database volume is retained when the service is stopped. To permanently remove the stored database as well, use `docker compose down -v`.
+
+## Run tests
 
 ```bash
 python -m pytest -v
 ```
 
-# Dataset
+The test suite uses temporary test data and databases; the full PaySim CSV is not required to run the tests. GitHub Actions runs the tests on pushes to and pull requests against `main`.
 
-This project uses the PaySim synthetic financial transaction dataset.
+## Dataset and model
 
-Place the downloaded CSV file at:
+This project uses the [PaySim synthetic financial transaction dataset](https://www.kaggle.com/datasets/ealaxi/paysim1).
+
+For model training and dataset exploration, download the CSV and place it at:
 
 ```text
 data/raw/paysim.csv
 ```
 
-The dataset is excluded from Git because of its large size.
+The dataset is excluded from Git because of its size. The trained model artifact is included at `models/fraud_model.joblib`, so the dashboard and API can use the saved model without downloading the full dataset.
 
-The trained model is included in the repository under `models/`.
+## Limitations
 
-# Important Limitations
-
-- PaySim contains synthetic transactions, not real banking records.
+- PaySim is synthetic data, not real banking transaction data.
 - Model risk scores are not calibrated fraud probabilities.
-- Flagged transactions require further investigation.
-- A normal prediction does not guarantee a legitimate transaction.
-- Performance on synthetic data does not establish real-world effectiveness.
+- A flagged transaction should be investigated; it is not confirmed fraud.
+- A normal prediction does not guarantee that a transaction is legitimate.
+- Results on PaySim do not establish real-world effectiveness.
+- The rule-based detector is a separate baseline experiment, not part of the live Random Forest prediction path.
 
-# Future Improvements
+## Potential next steps
 
-- Alert review and resolution workflow
-- Model monitoring and drift detection
-- Improved dashboard analytics
-- API integration for transaction scoring
-- Evaluation on real, appropriately authorized transaction data
+- Add an alert review and resolution workflow.
+- Monitor model performance and data drift.
+- Evaluate on appropriately authorized real transaction data.
 
 ---
 
-**Built with Python, Machine Learning and Streamlit.**
+Built with Python and machine learning.
