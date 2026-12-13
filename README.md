@@ -48,6 +48,32 @@ The Random Forest was also compared against a rule-based baseline.
 
 These results are specific to the synthetic PaySim dataset and should not be interpreted as expected performance on real banking transactions.
 
+# Model Explainability
+
+The project includes model explainability techniques to understand which transaction features influence fraud predictions.
+
+# 1. Feature Importance
+
+Uses Random Forest impurity-based feature importance to identify features that contribute most to the model's decision-making.
+
+![Feature Importance](explainability/feature_importance.png)
+
+# 2. Permutation Importance
+
+Evaluates feature importance on the validation dataset by measuring the decrease in Average Precision when individual features are shuffled.
+
+![Permutation Importance](explainability/permutation_importance.png)
+
+# 3. SHAP Explanation
+
+Uses SHAP (SHapley Additive exPlanations) to explain an individual transaction prediction and show how different features contribute to the model output.
+
+![SHAP Waterfall](explainability/shap_waterfall.png)
+
+These methods explain the model's learned behaviour; they do not establish causal relationships. Feature importance can also be affected by correlations between features.
+
+
+
 # Technology Stack
 
 - Python 3.11
