@@ -1,3 +1,4 @@
+![Transaction Risk Engine CI](https://github.com/Nandana-97/riskengine-project/actions/workflows/tests.yml/badge.svg)
 # 🛡️ Transaction Risk Engine
 
 An end-to-end machine learning application for transaction risk analysis and fraud detection using Python, Random Forest, SQLite and Streamlit.
