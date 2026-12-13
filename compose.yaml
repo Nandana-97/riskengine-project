@@ -10,5 +10,4 @@ services:
 
 volumes:
   riskengine-data:
-    external: true
     name: riskengine-data
