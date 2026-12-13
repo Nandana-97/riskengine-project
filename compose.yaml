@@ -1,0 +1,14 @@
+services:
+  riskengine-api:
+    build: .
+    container_name: riskengine-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - riskengine-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  riskengine-data:
+    external: true
+    name: riskengine-data

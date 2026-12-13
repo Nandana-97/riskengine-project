@@ -1,0 +1,15 @@
+
+venv/
+__pycache__/
+.pytest_cache/
+.git/
+.DS_Store
+
+data/raw/
+data/*.db
+
+tests/
+check_*.py
+explore.py
+
+explainability/*.csv

@@ -18,3 +18,8 @@ pytest-cov==7.1.0
 # Explainability
 matplotlib==3.11.2
 shap==0.51.0
+
+# API
+fastapi==0.168.0
+uvicorn==0.56.0
+httpx==0.29.0
