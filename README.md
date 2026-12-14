@@ -15,20 +15,22 @@ An end-to-end transaction risk analysis application built with Python, machine l
 - Exposes prediction and health-check endpoints through FastAPI.
 - Includes automated tests and a GitHub Actions CI workflow.
 
+
 # Application screenshots
 
-# System Overview
-![System Overview](assets/dashboard-overview.png)
+# System overview
+![System overview](assets/transaction-history.webp)
 
-# Live transaction Analyzer
-![Live Transaction Analyzer](assets/live-transaction-analyzer.png)
+# Live transaction risk analyzer
+![Live transaction risk analyzer](assets/transaction-analytics.png)
 
 # Transaction analytics
-![Transaction analytics](assets/transaction-analytics.png)
+![Transaction analytics](assets/live-transaction-analyzer.png)
 
-# Transaction History
-![Transaction History](assets/transaction-history.webp)
+# Transaction history
+![Transaction history](assets/dashboard-overview.png)
 
+The screenshots show demonstration transactions processed by the application. They are not real banking records.
 The screenshots show demonstration transactions processed by the application. They are not real banking records.
 
 ## System architecture
