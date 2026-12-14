@@ -31,7 +31,6 @@ An end-to-end transaction risk analysis application built with Python, machine l
 ![Transaction history](assets/dashboard-overview.png)
 
 The screenshots show demonstration transactions processed by the application. They are not real banking records.
-The screenshots show demonstration transactions processed by the application. They are not real banking records.
 
 ## System architecture
 
